@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "netezza-dq"
+version = "0.1.0"
+description = "Self-contained Dagster data quality platform profiling Netezza views via pushdown SQL into Power BI-optimized star-schema Parquet files."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "azure-storage-blob>=12.23,<13",
+    "dagster>=1.9,<2",
+    "pyarrow>=17",
+    "pydantic>=2.9,<3",
+    "pyodbc>=5.1,<6",
+    "python-dotenv>=1.0,<2",
+    "pyyaml>=6.0,<7",
+]
+
+[project.optional-dependencies]
+dev = [
+    "dagster-webserver>=1.9,<2",
+    "duckdb>=1.1",
+    "pytest>=8.3",
+    "ruff>=0.7",
+]
+
+[project.scripts]
+netezza-dq = "netezza_dq.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/netezza_dq"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+filterwarnings = [
+    "ignore::DeprecationWarning:dagster.*",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "W",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "RUF",
+]
+ignore = [
+    "E501",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["netezza_dq"]
