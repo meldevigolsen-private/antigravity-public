@@ -1,0 +1,46 @@
+# Secrets and local configuration
+.env
+*.local.env
+config/local/
+config/*.env
+!config/*.env.example
+config/settings.yaml
+config/rules.yaml
+*.pem
+*.crt
+*.key
+
+# Runtime state, outputs, and logs
+discovered_views.json
+data/
+state/
+logs/
+.dagster_home/
+*.parquet
+*.db
+*.sqlite
+*.sqlite3
+
+# Build and packaging artifacts
+dist/
+build/
+*.zip
+*.sha256
+*.whl
+*.egg-info/
+
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

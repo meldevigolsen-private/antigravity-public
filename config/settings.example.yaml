@@ -1,0 +1,51 @@
+# Copy to config/local/settings.yaml (test/dev) or <local_root>/config/settings.yaml (prod)
+environment: prod
+database: MY_DATABASE
+
+discovery:
+  # Schemas to include (case-insensitive). Empty list means all non-system schemas.
+  schema_allowlist: []
+  # Schemas to exclude (case-insensitive).
+  schema_denylist:
+    - ADMIN
+    - SYSTEM
+  # Regex patterns matched against view names (case-insensitive).
+  # Empty allowlist includes all views not excluded by denylist.
+  view_allowlist_patterns:
+    - "^V_.*"
+  view_denylist_patterns:
+    - ".*_TMP$"
+    - ".*_BAK$"
+
+execution:
+  # Keep concurrency conservative on 16 GB Windows Server and shared Netezza appliances.
+  max_workers: 3
+  connect_timeout_sec: 15
+  query_timeout_sec: 120
+  # Wide views are split into batches of columns per SQL statement.
+  columns_per_batch: 25
+  distinct_columns_per_batch: 6
+  # Skip MIN/MAX on strings longer than this or LOB-like types.
+  max_minmax_string_len: 1024
+
+top_n:
+  enabled: true
+  max_distinct: 25
+  top_k: 10
+  # K-anonymity floor: buckets with count < min_count_k_anonymity are collapsed into <suppressed>.
+  min_count_k_anonymity: 10
+  # Extra site-specific PII regex patterns appended to the built-in EN/DA/GL denylist.
+  extra_pii_denylist_patterns: []
+
+retention:
+  dagster_home_days: 30
+  log_files_keep: 14
+
+storage:
+  local_output_dir: data/parquet
+  azure_container: dq-metrics
+  azure_base_prefix: dq
+  azure_history_prefix: history
+  azure_latest_prefix: latest
+  # Optional local copy of the latest baseline schema snapshot for fast offline drift checks.
+  local_baseline_path: state/schema_baseline.json

@@ -1,0 +1,44 @@
+# Optional per-view and per-column rule overrides.
+# Keys are "<SCHEMA>.<VIEW>" (case-insensitive).
+
+defaults:
+  freshness_max_age_hours: null
+  null_pct_max: null
+
+views:
+  CORE.V_ACCOUNTS:
+    # Optional SQL predicate (without leading WHERE) to bound scans on huge historical views.
+    where_filter: null
+    freshness_column: UPDATED_AT
+    freshness_max_age_hours: 36
+    primary_key_columns:
+      - ACCOUNT_ID
+    row_count_min: 1
+    row_count_max: null
+    column_overrides:
+      ACCOUNT_STATUS:
+        include_top_n: true
+        null_pct_max: 0.0
+      COUNTRY_CODE:
+        include_top_n: true
+    custom_sql_checks:
+      - name: positive_balance_sanity
+        severity: warn
+        # Must be a read-only SELECT/WITH returning a single integer fail_count.
+        sql: |
+          SELECT COUNT(*) AS fail_count
+          FROM "CORE"."V_ACCOUNTS"
+          WHERE "BALANCE_AMT" IS NULL
+
+  CORE.V_TRANSACTIONS:
+    freshness_column: BOOKING_DATE
+    freshness_max_age_hours: 48
+    primary_key_columns:
+      - TX_ID
+    row_count_min: 1
+    column_overrides:
+      CURRENCY_CODE:
+        include_top_n: true
+        null_pct_max: 0.0
+      CUSTOMER_NAME:
+        include_top_n: false
